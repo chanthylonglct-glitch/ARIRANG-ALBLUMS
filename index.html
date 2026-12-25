@@ -20,7 +20,6 @@
             overflow: hidden;
         }
 
-        /* Main gallery */
         .gallery {
             width: 100%;
             height: 100vh;
@@ -29,7 +28,6 @@
             align-items: center;
         }
 
-        /* Circle position */
         .circle-area {
             position: absolute;
             left: 50%;
@@ -37,49 +35,46 @@
             width: 900px;
             height: 900px;
             transform: translate(-50%, -50%);
-            transition: left 1s ease, scale 1s ease;
         }
 
-        /* Rotating circle */
         .circle {
             position: relative;
             width: 100%;
             height: 100%;
-            animation: rotate 20s linear infinite;
+            animation: rotate 30s linear infinite;
+            will-change: transform;
         }
 
         @keyframes rotate {
-            from {
-                transform: rotate(0deg);
-            }
-
-            to {
-                transform: rotate(360deg);
-            }
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
-        /* Circle pictures */
         .circle img {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: auto;
-            height: auto;
-            margin-left: -47.5px;
-            margin-top: -52.5px;
+            width: 95px;
+            height: 95px;
             object-fit: cover;
             border-radius: 50%;
             cursor: pointer;
-            transition: scale 0.25s;
+            transform-origin: center;
+            transition: scale 180ms ease, opacity 180ms ease;
             pointer-events: auto;
+            will-change: transform, scale;
         }
 
         .circle img:hover {
-            scale: 1.2;
+            scale: 1.12;
             z-index: 10;
         }
 
-        /* Center picture */
+        .circle img.in-center {
+            opacity: 0;
+            pointer-events: none;
+        }
+
         .preview {
             position: absolute;
             left: 50%;
@@ -101,28 +96,18 @@
             border-radius: 50%;
         }
 
-        /* Mobile */
-        @media (max-width: 650px) {
-
-            .circle-area {
-                width: 300px;
-                height: 300px;
-            }
-
-            .circle img {
-                width: 105px;
-                height: 105px;
-                margin-left: -57.5px;
-                margin-top: -57.5px;
-            }
-
-            .preview img {
-                height: 300px;
-            }
-
-            .preview h2 {
-                font-size: 12px;
-            }
+        .preview h2 {
+            position: absolute;
+            left: 50%;
+            bottom: 18px;
+            max-width: 90%;
+            transform: translateX(-50%);
+            margin: 0;
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.65);
+            font-size: 16px;
+            text-align: center;
         }
 
         .song-name {
@@ -134,83 +119,87 @@
             font-size: 20px;
             font-weight: bold;
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: opacity 180ms ease;
             pointer-events: none;
+            white-space: nowrap;
         }
 
         .song-name.show {
             opacity: 1;
+        }
+
+        @media (max-width: 650px) {
+            .circle-area {
+                width: 300px;
+                height: 300px;
+            }
+
+            .circle img {
+                width: 105px;
+                height: 105px;
+            }
+
+            .preview {
+                width: 220px;
+                height: 220px;
+            }
+
+            .preview h2 {
+                font-size: 12px;
+            }
+
+            .song-name {
+                top: 88%;
+                font-size: 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .circle {
+                animation: none;
+            }
         }
     </style>
 </head>
 
 <body>
     <div class="gallery" id="gallery">
-
-        <!-- Rotating Circle -->
         <div class="circle-area">
             <div class="song-name" id="songName"></div>
             <div class="circle" id="circle">
-                <img src="jin1.jpg">
-                <img src="jhope1.jpg">
-                <img src="jk1.jpg">
-                <img src="jimin1.jpg">
-                <img src="rm1.jpg">
-                <img src="v1.jpg">
-                <img src="suga1.jpg">
-                <img src="jk2.jpg">
-                <img src="suga2.jpg">
-                <img src="jimin2.jpg">
-                <img src="jk2.jpg">
-                <img src="rm2.jpg">
-                <img src="jhope2.jpg">
-                <img src="v2.jpg">
+                <img src="jin1.jpg" alt="BODY TO BODY">
+                <img src="jhope1.jpg" alt="INTO THE SUN">
+                <img src="jk1.jpg" alt="ALIENS">
+                <img src="jimin1.jpg" alt="FYA">
+                <img src="rm1.jpg" alt="ONE MORE NIGHT">
+                <img src="v1.jpg" alt="HOOLIGAN">
+                <img src="suga1.jpg" alt="SWIM">
+                <img src="jk2.jpg" alt="NORMAL">
+                <img src="suga2.jpg" alt="NO.29">
+                <img src="jimin2.jpg" alt="2.0">
+                <img src="jk2.jpg" alt="MERRY ON THE GROUND">
+                <img src="rm2.jpg" alt="LIKE ANIMALS">
+                <img src="jhope2.jpg" alt="THEY DON'T KNOW ABOUT US">
+                <img src="v2.jpg" alt="PLEASE">
             </div>
-
         </div>
 
-        <!-- Large Picture Preview -->
         <div class="preview">
-
-            <img id="previewImage" src="pics/bts.jpg" alt="BTS member preview">
-
+            <img id="previewImage" src="bts.jpg" alt="BTS member preview">
             <h2 id="previewTitle">ARIRANG</h2>
-
         </div>
-
     </div>
 
-    <!-- Hidden Music Player -->
-    <audio id="btsMusic"></audio>
-
+    <audio id="btsMusic" preload="metadata"></audio>
 
     <script>
-
-        // ==================================
-        // GET HTML ELEMENTS
-        // ==================================
-
         const gallery = document.getElementById("gallery");
-
         const circle = document.getElementById("circle");
-
-        const pictures = [
-            ...document.querySelectorAll(".circle img")
-        ];
-
-        const previewImage =
-            document.getElementById("previewImage");
-
-        const previewTitle =
-            document.getElementById("previewTitle");
-
-        const btsMusic =
-            document.getElementById("btsMusic");
-
-
-        // ==================================
-        // BTS ARIRANG SONGS
-        // ==================================
+        const pictures = [...document.querySelectorAll(".circle img")];
+        const previewImage = document.getElementById("previewImage");
+        const previewTitle = document.getElementById("previewTitle");
+        const btsMusic = document.getElementById("btsMusic");
+        const songName = document.getElementById("songName");
 
         const songs = [
             "Body to Body.mp3",
@@ -229,221 +218,68 @@
             "Please.mp3"
         ];
 
+        function arrangePictures() {
+            const radius = window.innerWidth <= 650 ? 105 : 200;
 
-        // ==================================
-        // ARRANGE 7 PICTURES IN A CIRCLE
-        // ==================================
+            pictures.forEach((pic, index) => {
+                const angle = (index * 360 / pictures.length) - 90;
+                const radians = angle * Math.PI / 180;
+                const x = Math.cos(radians) * radius;
+                const y = Math.sin(radians) * radius;
 
-        const radius = 200;
-
-        pictures.forEach((pic, index) => {
-
-            const angle =
-                (index * 360 / pictures.length) - 90;
-
-            const radians = angle * Math.PI / 180;
-
-            const x = Math.cos(radians) * radius;
-            const y = Math.sin(radians) * radius;
-
-            pic.style.transform =
-                `translate(${x}px, ${y}px)`;
-
-        });
-
-
-        // ==================================
-        // MOUSE TRACKING
-        // ==================================
-
-        let selectedIndex = -1;
-
-        let mouseX = 0;
-        let mouseY = 0;
-
-        let mouseInside = false;
-
-        document.addEventListener("mousemove", (event) => {
-
-            mouseX = event.clientX;
-            mouseY = event.clientY;
-
-            mouseInside = true;
-
-        });
-
-        document.addEventListener("mouseleave", () => {
-
-            mouseInside = false;
-
-        });
-
-
-        // ==================================
-        // SHOW LARGE PREVIEW
-        // ==================================
-
-        function showPreview(index) {
-
-            previewImage.src = pictures[index].src;
-
-            previewTitle.textContent =
-                pictures[index].alt;
-
+                pic.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+            });
         }
-
-
-        // ==================================
-        // CHECK MOVING PICTURES UNDER MOUSE
-        // ==================================
 
         let currentSongIndex = -1;
 
-        function checkHover() {
-            if (mouseInside) {
-                let foundIndex = -1;
+        function playSong(index) {
+            if (index < 0 || index >= songs.length) return;
 
-                pictures.forEach((pic, index) => {
-                    const rect = pic.getBoundingClientRect();
-
-                    if (
-                        mouseX >= rect.left &&
-                        mouseX <= rect.right &&
-                        mouseY >= rect.top &&
-                        mouseY <= rect.bottom
-                    ) {
-                        foundIndex = index;
-                    }
-                });
-
-                if (foundIndex !== -1) {
-
-                    // Change preview
-                    if (foundIndex !== selectedIndex) {
-                        selectedIndex = foundIndex;
-                        showPreview(foundIndex);
-                    }
-
-                    // Change music automatically
-                    if (foundIndex !== currentSongIndex) {
-                        currentSongIndex = foundIndex;
-
-                        btsMusic.pause();
-                        btsMusic.src = songs[foundIndex];
-                        btsMusic.load();
-
-                        btsMusic.play().catch(error => {
-                            console.log(error);
-                        });
-                    }
-                }
+            if (currentSongIndex !== index) {
+                currentSongIndex = index;
+                btsMusic.pause();
+                btsMusic.src = songs[index];
+                btsMusic.load();
             }
 
-            requestAnimationFrame(checkHover);
+            btsMusic.play().catch(() => {
+                // Autoplay may be blocked until the visitor clicks or taps.
+            });
         }
 
-        requestAnimationFrame(checkHover);
-
-        // ==================================
-        // PLAY MATCHING BTS SONG
-        // ==================================
-
-        function playSong(index) {
-
-            // Stop previous song
-            btsMusic.pause();
-
-            // Choose new song
-            btsMusic.src = songs[index];
-
-            // Start selected song
-            btsMusic.load();
-
-            btsMusic.play().catch(error => {
-
-                console.log(
-                    "Music playback error:",
-                    error
-                );
-
-            });
-
+        function showPreview(index) {
+            previewImage.src = pictures[index].src;
+            previewTitle.textContent = pictures[index].alt;
         }
 
-
-        // ==================================
-        // CLICK PICTURE
-        // ==================================
-
         pictures.forEach((pic, index) => {
-            pic.addEventListener("click", () => {
-                gallery.classList.add("shifted");
-
-                selectedIndex = index;
-
-                // Show clicked picture in the center
-                previewImage.src = pic.src;
-                previewTitle.textContent = "";
-
-                // Play matching song
-                if (currentSongIndex !== index) {
-                    currentSongIndex = index;
-
-                    btsMusic.pause();
-                    btsMusic.src = songs[index];
-                    btsMusic.load();
-                    btsMusic.play().catch(error => console.log(error));
-                }
-
-                // Hide the clicked picture from the rotating circle
-                pic.classList.add("in-center");
-            });
-        });
-
-
-        // ==================================
-        // START ANIMATION CHECK
-        // ==================================
-
-        requestAnimationFrame(checkHover);
-        const songName = document.getElementById("songName");
-
-        const songTitles = [
-            "BODY TO BODY",
-            "INTO THE SUN",
-            "ALIENS",
-            "FYA",
-            "ONE MORE NIGHT",
-            "HOOLIGAN",
-            "SWIM",
-            "NORMAL",
-            "NO.29",
-            "2.0",
-            "MERRY ON THE GROUND",
-            "LIKE ANIMALS",
-            "THEY DON'T KNOW ABOUT US",
-            "PLEASE"
-        ];
-
-        pictures.forEach((pic, index) => {
-
-            // Show song name when hovering
             pic.addEventListener("mouseenter", () => {
-                songName.textContent = songTitles[index];
+                showPreview(index);
+                songName.textContent = pic.alt;
                 songName.classList.add("show");
+
+                if (!pic.classList.contains("in-center")) {
+                    playSong(index);
+                }
             });
 
-            // Hide song name when mouse leaves
             pic.addEventListener("mouseleave", () => {
                 songName.classList.remove("show");
             });
 
-            // Hide song name when clicking
             pic.addEventListener("click", () => {
+                pic.classList.add("in-center");
+                gallery.classList.add("shifted");
+                showPreview(index);
+                previewTitle.textContent = pic.alt;
                 songName.classList.remove("show");
+                playSong(index);
             });
         });
 
+        arrangePictures();
+        window.addEventListener("resize", arrangePictures);
     </script>
 </body>
 
